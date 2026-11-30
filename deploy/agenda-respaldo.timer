@@ -1,0 +1,10 @@
+# /etc/systemd/system/agenda-respaldo.timer — todos los días a las 03:30
+[Unit]
+Description=Respaldo diario de la Agenda de Turnos
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

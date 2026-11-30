@@ -1,0 +1,37 @@
+# /etc/systemd/system/agenda.service
+# Corre la app con Gunicorn como usuario sin privilegios, con el sistema de archivos
+# en solo lectura salvo la carpeta de datos.
+
+[Unit]
+Description=Agenda de Turnos (Gunicorn)
+After=network.target
+
+[Service]
+User=agenda
+Group=agenda
+WorkingDirectory=/opt/agenda/app
+EnvironmentFile=/opt/agenda/app/.env
+ExecStart=/opt/agenda/venv/bin/gunicorn wsgi:app \
+    --bind 127.0.0.1:8010 \
+    --workers 2 \
+    --timeout 30 \
+    --access-logfile - \
+    --error-logfile -
+Restart=on-failure
+RestartSec=3
+
+# --- Endurecimiento ---
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/agenda/data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+# /etc/systemd/system/agenda-respaldo.service — lo dispara agenda-respaldo.timer
+[Unit]
+Description=Respaldo diario de la Agenda de Turnos
+
+[Service]
+Type=oneshot
+User=agenda
+Group=agenda
+WorkingDirectory=/opt/agenda/app
+EnvironmentFile=/opt/agenda/app/.env
+ExecStart=/opt/agenda/venv/bin/flask --app wsgi respaldo --conservar 30
+ExecStartPost=/opt/agenda/venv/bin/flask --app wsgi limpiar
+ProtectSystem=strict
+ReadWritePaths=/opt/agenda/data
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
